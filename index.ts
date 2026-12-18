@@ -10,29 +10,82 @@ const localCodex = new Codex({
     }
 });
 
-const thread = localCodex.startThread({
-    model: "qwen3.5-9b-claude-4.6-highiq-instruct-heretic-uncensored",
-    workingDirectory: "C:/Github Projects/local-agent-test",
-    sandboxMode: "workspace-write",
-    approvalPolicy: "never"
-});
 
-const { events } = await thread.runStreamed(`
-Create a small Python calculator project using only the Python standard library.
+const result = await runAgent(
+     localCodex,
+    "qwen3.5-9b-claude-4.6-highiq-instruct-heretic-uncensored",
+    "C:/Github Projects/local-agent-test",
+    "Respond with Hello.",
+    "read-only"
+);
 
-Requirements:
-- Create calculator.py with add, subtract, multiply and divide functions.
-- Raise ValueError when attempting to divide by zero.
-- Create test_calculator.py using unittest.
-- Include at least eight meaningful tests covering normal operations and edge cases.
-- Execute the tests using python -m unittest -v.
-- Resolve any test failures before completing the task.
 
-Constraints:
-- Do not install dependencies.
-- Do not modify files outside the current working directory.
-`);
+console.log(result);
 
-for await (const event of events) {
-    console.log(JSON.stringify(event, null, 2));
+async function runAgent(
+    provider: Codex,
+    model: string,
+    workingDirectory: string,
+    prompt: string,
+    sandboxMode: "read-only" | "workspace-write" | "danger-full-access",
+): Promise<{
+    response: string;
+    durationMs: number;
+    success: boolean;
+}>{
+
+    let finalResponse = '';
+    let turnCompleted = false;
+    const startDurationMs = performance.now();
+
+    const thread = provider.startThread({
+        model,
+        workingDirectory,
+        sandboxMode,
+        approvalPolicy: "never"
+    });
+
+    const { events } = await thread.runStreamed(
+        prompt
+    )
+
+    for await (const event of events) {
+        switch(event.type){
+            case "thread.started":
+                console.log("Thread started...")
+                break;
+
+            case "turn.started":
+                console.log("Turn started...")
+                break;
+
+            case "item.completed":
+                if(event.item.type === "agent_message"){
+                    finalResponse = event.item.text;
+                }
+                break;
+
+            case "turn.completed":
+                turnCompleted = true;
+                break;
+
+            case "error":
+                throw new Error(`Codex stream error: ${event.message}`);
+
+            case "turn.failed":
+                throw new Error(`Codex turn failed: ${event.error.message}`)
+        }
+
+    }
+
+    if (!turnCompleted || !finalResponse.trim()){
+        throw new Error("Agent failed to complete successfully.");
+    }
+
+
+    return{
+        response: finalResponse,
+        durationMs: performance.now() - startDurationMs,
+        success: turnCompleted
+    }
 }
