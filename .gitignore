@@ -1,1 +1,23 @@
+# Dependencies
 node_modules/
+
+# Output files
+output/
+
+# TypeScript build artifacts
+dist/
+build/
+*.tsbuildinfo
+
+# Local environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
