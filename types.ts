@@ -45,5 +45,14 @@ export type SandboxMode =
     | "danger-full-access";
 
 
+export interface RunMetaData{
+    agent: string;
+    provider: string;
+    model: string;
+    prompt: string;
+    workingDirectory: string;
+    startedAt: string;
+}
+
 
     

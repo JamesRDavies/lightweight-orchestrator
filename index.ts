@@ -1,12 +1,17 @@
 import { Codex } from "@openai/codex-sdk";
 import { createCodexProvider } from './providers/codex.ts'
 import { loadConfig } from "./config.ts";
-import { createRunDirectory, saveAgentResult } from "./logger.ts";
+import { createRunDirectory, saveAgentResult, saveRunMetaData } from "./logger.ts";
 
 
 const config = loadConfig("config.json")
 
-const implementerAgent = config.agents["worker-pc"];
+const workingDirectory = "C:\\Github Projects\\local-agent-test";
+const prompt = "Respond with hello.";
+
+const agentName = "worker-pc";
+const implementerAgent = config.agents[agentName];
+
 const localProviderConfig = config.providers[implementerAgent.provider];
 
 const localCodex = new Codex({
@@ -14,18 +19,31 @@ const localCodex = new Codex({
 });
 
 const localProvider = createCodexProvider(localCodex);
-// const cloudCodex = new Codex();
+const cloudCodex = new Codex();
 
 const runDirectory = createRunDirectory();
+const startedAt = new Date().toISOString();
+
+const metadata = {
+    agent: agentName,
+    provider: implementerAgent.provider,
+    model: implementerAgent.model,
+    prompt,
+    workingDirectory,
+    startedAt
+};
+
+saveRunMetaData(runDirectory, metadata);
 
 const result = await localProvider.run({
     model: implementerAgent.model,
-    workingDirectory: "C:\\Github Projects\\local-agent-test",
-    prompt: "Respond with hello.",
+    workingDirectory: workingDirectory,
+    prompt: prompt,
     sandboxMode: implementerAgent.sandboxMode,
 });
 
 
 saveAgentResult(runDirectory, result);
+
 
 console.log(`Agent response: ${result.response}`);
