@@ -2,7 +2,8 @@ export interface AgentRequest{
     model: string,
     workingDirectory: string,
     prompt: string,
-    sandboxMode: "read-only" | "workspace-write" | "danger-full-access",
+    sandboxMode: SandboxMode,
+    reasoningEffort?: "minimal" | "low" | "medium" | "high" | "xhigh",
 }
 
 export interface AgentResult{
@@ -15,4 +16,34 @@ export interface AgentProvider{
     run(request: AgentRequest): Promise<AgentResult>;
 }
 
+export interface ProviderConfig{
+    adapter: "codex";
+    config?: CodexConfig;
+}
 
+export interface CodexConfig{
+    model_provider: string;
+    model_context_window: number;
+    model_auto_compact_token_limit: number;
+}
+
+export interface AgentConfig{
+    provider: string,
+    model: string,
+    sandboxMode: SandboxMode,
+    reasoningEffort?: "minimal" | "low" | "medium" | "high" | "xhigh"
+}
+
+export interface OrchestratorConfig {
+    providers: Record<string, ProviderConfig>;
+    agents: Record<string, AgentConfig>;
+}
+
+export type SandboxMode =
+    | "read-only"
+    | "workspace-write"
+    | "danger-full-access";
+
+
+
+    

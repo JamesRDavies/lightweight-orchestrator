@@ -1,23 +1,25 @@
 import { Codex } from "@openai/codex-sdk";
 import { createCodexProvider } from './providers/codex.ts'
+import { loadConfig } from "./config.ts";
 
-const cloudCodex = new Codex();
+
+const config = loadConfig("config.json")
+
+const implementerAgent = config.agents["worker-pc"];
+const localProviderConfig = config.providers[implementerAgent.provider];
 
 const localCodex = new Codex({
-    config: {
-        model_provider: "lmstudio",
-        model_context_window: 32768,
-        model_auto_compact_token_limit: 26000
-    }
+    config: { ...localProviderConfig.config }
 });
 
 const localProvider = createCodexProvider(localCodex);
+// const cloudCodex = new Codex();
 
 const result = await localProvider.run({
-    model: "qwen3.5-9b-claude-4.6-highiq-instruct-heretic-uncensored",
+    model: implementerAgent.model,
     workingDirectory: "C:\\Github Projects\\local-agent-test",
     prompt: "Respond with hello.",
-    sandboxMode: "read-only",
+    sandboxMode: implementerAgent.sandboxMode,
 });
 
 console.log(result);

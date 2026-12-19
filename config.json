@@ -1,0 +1,47 @@
+{
+    "providers": {
+        "cloud": {
+            "adapter": "codex"
+        },
+        "local-mac": {
+            "adapter": "codex",
+            "config": {
+                "model_provider": "lmstudio",
+                "model_context_window": 32768,
+                "model_auto_compact_token_limit": 26000
+            }
+        },
+        "local-pc": {
+            "adapter": "codex",
+            "config": {
+                "model_provider": "lmstudio",
+                "model_context_window": 32768,
+                "model_auto_compact_token_limit": 26000
+            }
+        }
+    },
+    "agents": {
+        "worker-mac": {
+            "provider": "local-mac",
+            "model": "TBC",
+            "sandboxMode": "workspace-write"
+        },
+        "worker-pc": {
+            "provider": "local-pc",
+            "model": "qwen3.5-9b-claude-4.6-highiq-instruct-heretic-uncensored",
+            "sandboxMode": "workspace-write"
+        },
+        "reviewer": {
+            "provider": "cloud",
+            "model": "gpt-6-luna",
+            "reasoningEffort": "medium",
+            "sandboxMode": "read-only"
+        },
+        "planner": {
+            "provider": "cloud",
+            "model": "gpt-6-luna",
+            "reasoningEffort": "medium",
+            "sandboxMode": "read-only"
+        }
+    }
+}
