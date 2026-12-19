@@ -2,7 +2,7 @@
 node_modules/
 
 # Output files
-output/
+runs/
 
 # TypeScript build artifacts
 dist/

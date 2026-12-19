@@ -1,6 +1,7 @@
 import { Codex } from "@openai/codex-sdk";
 import { createCodexProvider } from './providers/codex.ts'
 import { loadConfig } from "./config.ts";
+import { createRunDirectory, saveAgentResult } from "./logger.ts";
 
 
 const config = loadConfig("config.json")
@@ -15,6 +16,8 @@ const localCodex = new Codex({
 const localProvider = createCodexProvider(localCodex);
 // const cloudCodex = new Codex();
 
+const runDirectory = createRunDirectory();
+
 const result = await localProvider.run({
     model: implementerAgent.model,
     workingDirectory: "C:\\Github Projects\\local-agent-test",
@@ -22,4 +25,7 @@ const result = await localProvider.run({
     sandboxMode: implementerAgent.sandboxMode,
 });
 
-console.log(result);
+
+saveAgentResult(runDirectory, result);
+
+console.log(`Agent response: ${result.response}`);
