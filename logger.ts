@@ -2,6 +2,14 @@ import { join } from "node:path";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import type { AgentResult, RunMetaData } from "./types.ts";
 
+export function saveJson(
+    directory: string,
+    filename: string,
+    data: object
+): void {
+    const filePath = join(directory, filename);
+    writeFileSync(filePath, JSON.stringify(data, null, 2), "utf-8");
+}
 
 export function createRunDirectory(
     parentDirectory: string = "runs",

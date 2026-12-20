@@ -87,3 +87,11 @@ export interface DevelopmentWorkflowRequest {
         reviewer: string;
     };
 }
+
+export interface WorkflowResult {
+    success: boolean;
+    durationMs: number;
+    reviewAttempts: number;
+    repairAttempts: number;
+    error?: string;
+}
