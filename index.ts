@@ -11,5 +11,10 @@ Handle division by zero.
     validationCommand: {
         command: "python",
         args: ["-m", "unittest", "-v"]
+    },
+    agents: {
+        planner: "planner",
+        implementer: "worker-cloud",
+        reviewer: "reviewer"
     }
 });

@@ -81,4 +81,9 @@ export interface DevelopmentWorkflowRequest {
         command: string;
         args: string[];
     };
+    agents: {
+        planner: string;
+        implementer: string;
+        reviewer: string;
+    };
 }

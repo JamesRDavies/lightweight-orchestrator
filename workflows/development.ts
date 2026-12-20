@@ -12,7 +12,8 @@ export async function runDevelopmentWorkflow(
     const {
         workingDirectory,
         requirement,
-        validationCommand
+        validationCommand,
+        agents
     } = request;
 
     const planningPrompt = loadPrompt("plan", {
@@ -20,7 +21,7 @@ export async function runDevelopmentWorkflow(
     });
 
     const plan = await runAgent(
-        "planner",
+        agents.planner,
         workingDirectory,
         planningPrompt
     );
@@ -37,7 +38,7 @@ export async function runDevelopmentWorkflow(
     });
 
     const implementation = await runAgent(
-        "worker-pc",
+        agents.implementer,
         workingDirectory,
         implementationPrompt
     );
@@ -76,7 +77,7 @@ export async function runDevelopmentWorkflow(
         console.log(validation.stderr);
 
         const review = await runAgent(
-            "reviewer",
+            agents.reviewer,
             workingDirectory,
             reviewPrompt
         );
@@ -111,7 +112,7 @@ export async function runDevelopmentWorkflow(
         console.log(`Repair attempt ${attempt + 1}/${maxRepairAttempts}`);
 
         const repair = await runAgent(
-            "worker-pc",
+            agents.implementer,
             workingDirectory,
             repairPrompt
         );

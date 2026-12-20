@@ -13,6 +13,10 @@ export async function runAgent(
     const config = loadConfig("config.json")
     const agentConfig = config.agents[agentName];
 
+    if (!agentConfig) {
+        throw new Error(`Unknown agent: ${agentName}`);
+    }
+
     const localProviderConfig = config.providers[agentConfig.provider];
 
     const codex = new Codex({
