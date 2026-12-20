@@ -1,7 +1,7 @@
 import { Codex } from "@openai/codex-sdk";
 import { createCodexProvider } from './providers/codex.ts'
 import { loadConfig } from "./config.ts";
-import { createRunDirectory, saveAgentResult, saveRunMetaData } from "./logger.ts";
+import { createRunDirectory, createRunLogger, saveAgentResult, saveRunMetaData } from "./logger.ts";
 import type { AgentResult } from "./types.ts";
 
 export async function runAgent(
@@ -18,10 +18,12 @@ export async function runAgent(
         config: { ...localProviderConfig.config }
     });
 
+    
     const provider = createCodexProvider(codex);
 
     const runDirectory = createRunDirectory();
     const startedAt = new Date().toISOString();
+    const log = createRunLogger(runDirectory);
 
     const metadata = {
         agent: agentName,
@@ -34,11 +36,13 @@ export async function runAgent(
 
     saveRunMetaData(runDirectory, metadata);
 
+    
     const result = await provider.run({
         model: agentConfig.model,
         workingDirectory: workingDirectory,
         prompt: prompt,
         sandboxMode: agentConfig.sandboxMode,
+        log,
     });
 
 

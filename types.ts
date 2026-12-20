@@ -4,6 +4,7 @@ export interface AgentRequest{
     prompt: string,
     sandboxMode: SandboxMode,
     reasoningEffort?: "minimal" | "low" | "medium" | "high" | "xhigh",
+    log?: (message: string) => void
 }
 
 export interface AgentResult{

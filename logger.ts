@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import type { AgentResult, RunMetaData } from "./types.ts";
 
 
@@ -29,4 +29,18 @@ export function saveRunMetaData(
     const metadataFilePath = join(runDirectory, "metadata.json");
     const metadataJson = JSON.stringify(metadata, null, 2);
     writeFileSync(metadataFilePath, metadataJson, "utf-8");
+}
+
+export function createRunLogger(
+    runDirectory: string
+): (message: string) => void{
+
+    const logFilePath = join(runDirectory, "execution.log");
+    return (message: string) => {
+        const timestamp = new Date().toISOString();
+        const logEntry = `[${timestamp}] ${message}\n`;
+
+        console.log(logEntry);
+        appendFileSync(logFilePath, logEntry, { flag: "a", encoding: "utf-8" });
+    };
 }

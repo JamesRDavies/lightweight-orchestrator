@@ -11,6 +11,8 @@ export function createCodexProvider(codex: Codex): AgentProvider{
             let turnCompleted = false;
             const startDurationMs = performance.now();
 
+            const log = request.log ?? console.log;
+
             const thread = codex.startThread({
                 model,
                 workingDirectory,
@@ -26,39 +28,39 @@ export function createCodexProvider(codex: Codex): AgentProvider{
 
                 switch(event.type){
                     case "thread.started":
-                        console.log("Thread started...")
+                        log("Thread started...")
                         break;
 
                     case "turn.started":
-                        console.log("Turn started...")
+                        log("Turn started...")
                         break;
 
                     case "item.completed":
                         if (event.item.type === "agent_message") {
                             finalResponse = event.item.text;
-                            console.log(`[MESSAGE] ${event.item.text}`);
+                            log(`[MESSAGE] ${event.item.text}`);
                         }
 
                         if (event.item.type === "command_execution") {
-                            console.log(`[EXIT CODE] ${event.item.exit_code}`);
-                            console.log(`[OUTPUT] ${event.item.aggregated_output}`);
+                            log(`[EXIT CODE] ${event.item.exit_code}`);
+                            log(`[OUTPUT] ${event.item.aggregated_output}`);
                         }
 
                         if (event.item.type === "error") {
-                            console.warn(`[SDK NOTICE] ${event.item.message}`);
+                            log(`[SDK NOTICE] ${event.item.message}`);
                         }
                         break;
 
                     case "item.started":
                         if (event.item.type === "command_execution") {
-                            console.log(`[COMMAND] ${event.item.command}`);
+                            log(`[COMMAND] ${event.item.command}`);
                         }
                         break;
 
                     case "turn.completed":
                         turnCompleted = true;
 
-                        console.log(
+                        log(
                             `[USAGE] Input: ${event.usage.input_tokens} | ` +
                             `Output: ${event.usage.output_tokens} | ` +
                             `Cached: ${event.usage.cached_input_tokens}`
@@ -66,9 +68,11 @@ export function createCodexProvider(codex: Codex): AgentProvider{
                         break;
 
                     case "error":
+                        log(`[ERROR] ${event.message}`);
                         throw new Error(`Codex stream error: ${event.message}`);
 
                     case "turn.failed":
+                        log(`[ERROR] ${event.error.message}`);
                         throw new Error(`Codex turn failed: ${event.error.message}`)
                 }
 
