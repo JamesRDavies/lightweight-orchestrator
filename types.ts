@@ -64,3 +64,12 @@ export interface ReviewOutcome{
     findings: string[];
     suggestions: string[];
 }
+
+export interface CommandResult {
+    exitCode: number | null;
+    stdout: string;
+    stderr: string;
+    durationMs: number;
+    success: boolean;
+    error?: string;
+}
