@@ -23,6 +23,7 @@ export function createCodexProvider(codex: Codex): AgentProvider{
             )
 
             for await (const event of events) {
+
                 switch(event.type){
                     case "thread.started":
                         console.log("Thread started...")
@@ -33,13 +34,35 @@ export function createCodexProvider(codex: Codex): AgentProvider{
                         break;
 
                     case "item.completed":
-                        if(event.item.type === "agent_message"){
+                        if (event.item.type === "agent_message") {
                             finalResponse = event.item.text;
+                            console.log(`[MESSAGE] ${event.item.text}`);
+                        }
+
+                        if (event.item.type === "command_execution") {
+                            console.log(`[EXIT CODE] ${event.item.exit_code}`);
+                            console.log(`[OUTPUT] ${event.item.aggregated_output}`);
+                        }
+
+                        if (event.item.type === "error") {
+                            console.warn(`[SDK NOTICE] ${event.item.message}`);
+                        }
+                        break;
+
+                    case "item.started":
+                        if (event.item.type === "command_execution") {
+                            console.log(`[COMMAND] ${event.item.command}`);
                         }
                         break;
 
                     case "turn.completed":
                         turnCompleted = true;
+
+                        console.log(
+                            `[USAGE] Input: ${event.usage.input_tokens} | ` +
+                            `Output: ${event.usage.output_tokens} | ` +
+                            `Cached: ${event.usage.cached_input_tokens}`
+                        );
                         break;
 
                     case "error":

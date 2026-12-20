@@ -87,27 +87,69 @@ Avoid Markdown formatting or surrounding commentary.
 
 `;
 
-const review = await runAgent(
-    "reviewer",
-    workingDirectory,
-    reviewPrompt
-);
+const maxRepairAttempts = 3;
 
-console.log(`Review response: ${review.response}`);
+for (let attempt = 0; attempt <= maxRepairAttempts; attempt++) {
+    console.log(`Review attempt ${attempt +1}`);
 
+    const review = await runAgent(
+        "reviewer",
+        workingDirectory,
+        reviewPrompt
+    );
 
-if (!review.success) {
-    throw new Error("Review failed.");
-}
-
-const reviewOutcome = parseReviewOutcome(review.response);
-
-if (reviewOutcome.verdict === "pass") {
-    console.log('Implementation approved.');
-} else {
-    console.log("Implementation requires corrections:");
-    for (const finding of reviewOutcome.findings) {
-        console.log(`- ${finding}`);
+    if (!review.success) {
+        throw new Error("Review execution failed.");
     }
-}
 
+    const reviewOutcome = parseReviewOutcome(review.response);
+
+    if (reviewOutcome.verdict === "pass") {
+        console.log("Implementation approved.");
+        break;
+    }
+
+    console.log(`Review response: ${review.response}`);
+
+    
+    if (attempt === maxRepairAttempts) {
+        throw new Error("Maximum repair attempts reached.");
+    }
+
+    const repairPrompt = `
+Repair the implementation based on the following review feedback.
+
+Make the smallest possible change necessary.
+Preserve the existing architecture and public API.
+Do not refactor unrelated code.
+Do not add, remove or modify existing tests.
+Run the existing unit tests after making corrections.
+
+The working environment is Windows PowerShell.
+Use Windows-compatible commands.
+
+If the same tool operation fails twice, change your approach.
+If you cannot complete the repair, stop and report the blocker.
+Do not repeatedly execute unsuccessful commands.
+
+Requirements:
+${requirement}
+
+Review Feedback:
+${reviewOutcome.findings.join("\n")}
+`;
+
+    console.log(`Repair attempt ${attempt + 1}/${maxRepairAttempts}`);
+
+    const repair = await runAgent(
+        "worker-pc",
+        workingDirectory,
+        repairPrompt
+    );
+
+    console.log(`Repair response: ${repair.response}`);
+    
+    if (!repair.success) {
+        throw new Error(`Repair failed. Review number ${attempt + 1}`);
+    }   
+}
