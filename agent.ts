@@ -8,7 +8,8 @@ export async function runAgent(
     agentName: string,
     workingDirectory: string,
     prompt: string,
-    timeoutMs: number = 120000
+    timeoutMs: number = 120000,
+    existingRunDirectory?: string
 ): Promise<AgentResult>{
     const config = loadConfig("config.json")
     const agentConfig = config.agents[agentName];
@@ -26,7 +27,7 @@ export async function runAgent(
     
     const provider = createCodexProvider(codex);
 
-    const runDirectory = createRunDirectory();
+    const runDirectory = existingRunDirectory ?? createRunDirectory();
     const startedAt = new Date().toISOString();
     const startDurationMs = performance.now();
 

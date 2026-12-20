@@ -3,11 +3,13 @@ import { runAgent } from "../agent.ts";
 import { parseReviewOutcome } from "../review.ts";
 import { runCommand } from "../commands.ts";
 import { loadPrompt } from "../prompts.ts";
+import { createRunDirectory } from "../logger.ts";
 
 
 export async function runDevelopmentWorkflow(
     request: DevelopmentWorkflowRequest
 ): Promise<void> {
+    const workflowDirectory = createRunDirectory();
 
     const {
         workingDirectory,
@@ -16,6 +18,8 @@ export async function runDevelopmentWorkflow(
         agents
     } = request;
 
+    
+
     const planningPrompt = loadPrompt("plan", {
         requirement
     });
@@ -23,7 +27,9 @@ export async function runDevelopmentWorkflow(
     const plan = await runAgent(
         agents.planner,
         workingDirectory,
-        planningPrompt
+        planningPrompt,
+        120000,
+        createRunDirectory(workflowDirectory, "plan")
     );
 
     if (!plan.success) {
@@ -40,7 +46,9 @@ export async function runDevelopmentWorkflow(
     const implementation = await runAgent(
         agents.implementer,
         workingDirectory,
-        implementationPrompt
+        implementationPrompt,
+        120000,
+        createRunDirectory(workflowDirectory, "implementation")
     );
 
     console.log(`Implementation response: ${implementation.response}`);
@@ -79,7 +87,9 @@ export async function runDevelopmentWorkflow(
         const review = await runAgent(
             agents.reviewer,
             workingDirectory,
-            reviewPrompt
+            reviewPrompt,
+            120000,
+            createRunDirectory(workflowDirectory, `review-${attempt + 1}`)
         );
 
         if (!review.success) {
@@ -114,7 +124,9 @@ export async function runDevelopmentWorkflow(
         const repair = await runAgent(
             agents.implementer,
             workingDirectory,
-            repairPrompt
+            repairPrompt,
+            120000,
+            createRunDirectory(workflowDirectory, `repair-${attempt + 1}`)
         );
 
         console.log(`Repair response: ${repair.response}`);

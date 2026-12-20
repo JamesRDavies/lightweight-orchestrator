@@ -3,11 +3,18 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import type { AgentResult, RunMetaData } from "./types.ts";
 
 
-export function createRunDirectory(): string{
+export function createRunDirectory(
+    parentDirectory: string = "runs",
+    directoryName?: string
+): string {
+
     const timestamp = new Date().toISOString();
-    const runDirectory = join("runs", timestamp.replace(/[:.]/g, "-"));
+    const name = directoryName ?? timestamp.replace(/[:.]/g, "-");
+
+    const runDirectory = join(parentDirectory, name);
 
     mkdirSync(runDirectory, { recursive: true });
+
     return runDirectory;
 }
 
