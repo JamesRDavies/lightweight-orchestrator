@@ -1,4 +1,5 @@
 import { runAgent } from "./agent.ts";
+import { parseReviewOutcome } from "./review.ts";
 
 const workingDirectory = "C:\\Github Projects\\local-agent-test";
 
@@ -73,6 +74,17 @@ Do not modify any files.
 
 Requirements:
 ${requirement}
+
+Return only valid JSON, follow the ReviewOutcome structure:
+-verdict: "pass" | "fail";
+-findings: string[];
+-suggestions: string[];
+
+Use "fail" when mandatory corrections are required.
+Use "pass" when the requirements are satisfied, even if optional improvements exist.
+
+Avoid Markdown formatting or surrounding commentary.
+
 `;
 
 const review = await runAgent(
@@ -87,3 +99,15 @@ console.log(`Review response: ${review.response}`);
 if (!review.success) {
     throw new Error("Review failed.");
 }
+
+const reviewOutcome = parseReviewOutcome(review.response);
+
+if (reviewOutcome.verdict === "pass") {
+    console.log('Implementation approved.');
+} else {
+    console.log("Implementation requires corrections:");
+    for (const finding of reviewOutcome.findings) {
+        console.log(`- ${finding}`);
+    }
+}
+

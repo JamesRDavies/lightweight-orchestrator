@@ -55,4 +55,8 @@ export interface RunMetaData{
 }
 
 
-    
+export interface ReviewOutcome{
+    verdict: "pass" | "fail";
+    findings: string[];
+    suggestions: string[];
+}
