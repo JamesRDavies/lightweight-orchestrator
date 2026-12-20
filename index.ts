@@ -1,5 +1,6 @@
 import { runAgent } from "./agent.ts";
 import { parseReviewOutcome } from "./review.ts";
+import { runCommand } from "./commands.ts";
 
 const workingDirectory = "C:\\Github Projects\\local-agent-test";
 
@@ -92,6 +93,22 @@ const maxRepairAttempts = 3;
 for (let attempt = 0; attempt <= maxRepairAttempts; attempt++) {
     console.log(`Review attempt ${attempt +1}`);
 
+    const validation = runCommand(
+        "python",
+        ["-m", "unittest", "-v"],
+        workingDirectory
+    );
+
+    if (validation.error || validation.exitCode === null) {
+        throw new Error(
+            `Validation could not execute: ${validation.error}`
+        );
+    }
+
+    console.log(`[VALIDATION] Exit code: ${validation.exitCode}`);
+    console.log(validation.stdout);
+    console.log(validation.stderr);
+
     const review = await runAgent(
         "reviewer",
         workingDirectory,
@@ -104,7 +121,7 @@ for (let attempt = 0; attempt <= maxRepairAttempts; attempt++) {
 
     const reviewOutcome = parseReviewOutcome(review.response);
 
-    if (reviewOutcome.verdict === "pass") {
+    if (reviewOutcome.verdict === "pass" && validation.success) {
         console.log("Implementation approved.");
         break;
     }
@@ -134,6 +151,11 @@ Do not repeatedly execute unsuccessful commands.
 
 Requirements:
 ${requirement}
+
+Validation:
+Exit code: ${validation.exitCode}
+Stdout: ${validation.stdout}
+Stderr: ${validation.stderr}
 
 Review Feedback:
 ${reviewOutcome.findings.join("\n")}
