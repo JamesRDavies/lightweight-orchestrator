@@ -1,9 +1,6 @@
 import { runAgent } from "./agent.ts";
 
 const workingDirectory = "C:\\Github Projects\\local-agent-test";
-const prompt = "Respond with hello.";
-const agentName = "worker-pc";
-
 
 const requirement = `
 Create a Python calculator supporting addition,
@@ -31,7 +28,7 @@ if (!plan.success) {
     throw new Error("Planning failed.");
 }
 
-console.log(plan.response);
+console.log(`Plan response: ${plan.response}`);
 
 
 const implementationPrompt = `
@@ -52,12 +49,41 @@ const implementation = await runAgent(
     implementationPrompt
 );
 
-console.log(`Agent response: ${implementation.response}`);
+console.log(`Implementation response: ${implementation.response}`);
 
 
+if (!implementation.success) {
+    throw new Error("Implementation failed.");
+}
 
 
+const reviewPrompt = `
+Review the implementation in the working directory
+against the original requirements.
+
+Inspect the implementation and unit tests independently.
+
+Identify any:
+- Unmet requirements
+- Functional defects
+- Incorrect or missing tests
+- Unnecessary complexity
+
+Do not modify any files.
+
+Requirements:
+${requirement}
+`;
+
+const review = await runAgent(
+    "reviewer",
+    workingDirectory,
+    reviewPrompt
+);
+
+console.log(`Review response: ${review.response}`);
 
 
-
-
+if (!review.success) {
+    throw new Error("Review failed.");
+}
