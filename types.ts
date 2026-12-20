@@ -11,7 +11,9 @@ export interface AgentRequest{
 export interface AgentResult{
     response: string,
     durationMs: number,
-    success: boolean
+    success: boolean,
+    error?: string,
+    failureType?: "timeout" | "execution-error";
 }
 
 export interface AgentProvider{

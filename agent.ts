@@ -24,6 +24,8 @@ export async function runAgent(
 
     const runDirectory = createRunDirectory();
     const startedAt = new Date().toISOString();
+    const startDurationMs = performance.now();
+
     const log = createRunLogger(runDirectory);
 
     const metadata = {
@@ -62,17 +64,32 @@ export async function runAgent(
 
     } catch (error) {
 
-        if (controller.signal.aborted){
+        const errorMessage = error instanceof Error
+            ? error.message
+            : String(error);
+
+        const timedOut = controller.signal.aborted;
+
+        const result: AgentResult = {
+            response: "",
+            durationMs: performance.now() - startDurationMs,
+            success: false,
+            error: errorMessage,
+            failureType: timedOut ? "timeout" : "execution-error"
+        };
+
+        saveAgentResult(runDirectory, result);
+
+        if (timedOut) {
             log(`[TIMEOUT] Agent exceeded ${timeoutMs}ms.`);
-            throw new Error("Agent execution timed out.", { cause:error });
+            throw new Error("Agent execution timed out.", { cause: error });
         }
 
+        log(`[ERROR] ${errorMessage}`);
         throw error;
 
     } finally {
-
         clearTimeout(timeout);
-
     }
 
 }
