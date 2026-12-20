@@ -21,7 +21,10 @@ export function createCodexProvider(codex: Codex): AgentProvider{
             });
 
             const { events } = await thread.runStreamed(
-                prompt
+                prompt,
+                {
+                    signal: request.signal
+                }
             )
 
             for await (const event of events) {

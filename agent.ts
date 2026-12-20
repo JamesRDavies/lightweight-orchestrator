@@ -8,6 +8,7 @@ export async function runAgent(
     agentName: string,
     workingDirectory: string,
     prompt: string,
+    timeoutMs: number = 120000
 ): Promise<AgentResult>{
     const config = loadConfig("config.json")
     const agentConfig = config.agents[agentName];
@@ -36,17 +37,42 @@ export async function runAgent(
 
     saveRunMetaData(runDirectory, metadata);
 
-    
-    const result = await provider.run({
-        model: agentConfig.model,
-        workingDirectory: workingDirectory,
-        prompt: prompt,
-        sandboxMode: agentConfig.sandboxMode,
-        log,
-    });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => {
+        controller.abort();
+    }, timeoutMs);
 
+    try{
+        const result = await provider.run({
+            model: agentConfig.model,
+            workingDirectory: workingDirectory,
+            prompt: prompt,
+            sandboxMode: agentConfig.sandboxMode,
+            log,
+            signal: controller.signal
+        });
 
-    saveAgentResult(runDirectory, result);
+        if(controller.signal.aborted){
+            throw new Error("Agent execution was cancelled.");
+        }
 
-    return result;
+        saveAgentResult(runDirectory, result);
+
+        return result;
+
+    } catch (error) {
+
+        if (controller.signal.aborted){
+            log(`[TIMEOUT] Agent exceeded ${timeoutMs}ms.`);
+            throw new Error("Agent execution timed out.", { cause:error });
+        }
+
+        throw error;
+
+    } finally {
+
+        clearTimeout(timeout);
+
+    }
+
 }
