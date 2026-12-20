@@ -73,3 +73,12 @@ export interface CommandResult {
     success: boolean;
     error?: string;
 }
+
+export interface DevelopmentWorkflowRequest {
+    workingDirectory: string;
+    requirement: string;
+    validationCommand: {
+        command: string;
+        args: string[];
+    };
+}
