@@ -1,6 +1,7 @@
 import { runAgent } from "./agent.ts";
 import { parseReviewOutcome } from "./review.ts";
 import { runCommand } from "./commands.ts";
+import { loadPrompt } from "./prompts.ts";
 
 const workingDirectory = "C:\\Github Projects\\local-agent-test";
 
@@ -11,14 +12,9 @@ Include unit tests using unittest.
 Handle division by zero.
 `;
 
-const planningPrompt = `
-Create a concise implementation plan for the following requirements.
-Inspect the working directory first.
-Do not modify any files.
-
-Requirements:
-${requirement}
-`;
+const planningPrompt = loadPrompt("plan", {
+    requirement
+});
 
 const plan = await runAgent(
     "planner",
@@ -32,18 +28,10 @@ if (!plan.success) {
 
 console.log(`Plan response: ${plan.response}`);
 
-
-const implementationPrompt = `
-Implement the solution based on the following plan.
-Inspect the working directory first.
-
-Plan:
-${plan.response}
-
-Requirements:
-${requirement}
-`;
-
+const implementationPrompt = loadPrompt("implement", {
+    requirement,
+    plan: plan.response
+});
 
 const implementation = await runAgent(
     "worker-pc",
@@ -59,34 +47,9 @@ if (!implementation.success) {
 }
 
 
-const reviewPrompt = `
-Review the implementation in the working directory
-against the original requirements.
-
-Inspect the implementation and unit tests independently.
-
-Identify any:
-- Unmet requirements
-- Functional defects
-- Incorrect or missing tests
-- Unnecessary complexity
-
-Do not modify any files.
-
-Requirements:
-${requirement}
-
-Return only valid JSON, follow the ReviewOutcome structure:
--verdict: "pass" | "fail";
--findings: string[];
--suggestions: string[];
-
-Use "fail" when mandatory corrections are required.
-Use "pass" when the requirements are satisfied, even if optional improvements exist.
-
-Avoid Markdown formatting or surrounding commentary.
-
-`;
+const reviewPrompt = loadPrompt("review", {
+    requirement
+});
 
 const maxRepairAttempts = 3;
 
@@ -133,33 +96,14 @@ for (let attempt = 0; attempt <= maxRepairAttempts; attempt++) {
         throw new Error("Maximum repair attempts reached.");
     }
 
-    const repairPrompt = `
-Repair the implementation based on the following review feedback.
 
-Make the smallest possible change necessary.
-Preserve the existing architecture and public API.
-Do not refactor unrelated code.
-Do not add, remove or modify existing tests.
-Run the existing unit tests after making corrections.
-
-The working environment is Windows PowerShell.
-Use Windows-compatible commands.
-
-If the same tool operation fails twice, change your approach.
-If you cannot complete the repair, stop and report the blocker.
-Do not repeatedly execute unsuccessful commands.
-
-Requirements:
-${requirement}
-
-Validation:
-Exit code: ${validation.exitCode}
-Stdout: ${validation.stdout}
-Stderr: ${validation.stderr}
-
-Review Feedback:
-${reviewOutcome.findings.join("\n")}
-`;
+    const repairPrompt = loadPrompt("repair", {
+        requirement,
+        findings: reviewOutcome.findings.join("\n"),
+        validationStdout: validation.stdout,
+        validationStderr: validation.stderr,
+        validationExitCode: String(validation.exitCode)
+    });
 
     console.log(`Repair attempt ${attempt + 1}/${maxRepairAttempts}`);
 
