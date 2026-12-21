@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { OrchestratorConfig } from "./types.ts";
+import type { OrchestratorConfig, DevelopmentWorkflowRequest } from "./types.ts";
 
 const validSandboxModes = [
     "read-only",
@@ -120,4 +120,77 @@ export function loadConfig(file: string): OrchestratorConfig {
     }
 
     return { providers, agents } as OrchestratorConfig;
+}
+
+
+export function loadWorkflowRequest(
+    filePath: string
+): DevelopmentWorkflowRequest {
+    const content = readFileSync(filePath, "utf-8");
+
+    const parsed: unknown = JSON.parse(content);
+
+    if (!isRecord(parsed)) {
+        throw new Error("Invalid workflow request: not an object.");
+    }
+
+    if (
+        typeof parsed.workingDirectory !== "string" ||
+        !parsed.workingDirectory.trim()
+    ) {
+        throw new Error("Invalid workingDirectory for workflow request.");
+    }
+
+    if (
+        typeof parsed.requirement !== "string" ||
+        !parsed.requirement.trim()
+    ) {
+        throw new Error("Invalid or missing requirement.");
+    }
+
+    if (!isRecord(parsed.validationCommand)) {
+        throw new Error("Invalid validationCommand for workflow request.");
+    }
+
+    if (
+        typeof parsed.validationCommand.command !== "string" ||
+        !parsed.validationCommand.command.trim()
+    ) {
+        throw new Error("Invalid validationCommand.command for workflow request.");
+    }
+
+    if (
+        !Array.isArray(parsed.validationCommand.args) ||
+        !parsed.validationCommand.args.every((item) => typeof item === "string")
+    ) {
+        throw new Error("Invalid validationCommand.args for workflow request: must be an array of strings.");
+    }
+
+    if (!isRecord(parsed.agents)) {
+        throw new Error("Invalid agents for workflow request.");
+    }
+
+    const { planner, implementer, reviewer } = parsed.agents;
+
+    if (
+        typeof planner !== "string" || !planner.trim() ||
+        typeof implementer !== "string" || !implementer.trim() ||
+        typeof reviewer !== "string" || !reviewer.trim()
+    ) {
+        throw new Error("Invalid workflow agent selection.");
+    }
+
+    return {
+        workingDirectory: parsed.workingDirectory,
+        requirement: parsed.requirement,
+        validationCommand: {
+            command: parsed.validationCommand.command,
+            args: parsed.validationCommand.args
+        },
+        agents: {
+            planner,
+            implementer,
+            reviewer
+        }
+    };
 }

@@ -1,20 +1,12 @@
 import { runDevelopmentWorkflow } from "./workflows/development.ts";
+import { loadWorkflowRequest } from "./config.ts";
 
-await runDevelopmentWorkflow({
-    workingDirectory: "C:\\Github Projects\\local-agent-test",
-    requirement: `
-Create a Python calculator supporting addition,
-subtraction, multiplication and division.
-Include unit tests using unittest.
-Handle division by zero.
-`,
-    validationCommand: {
-        command: "python",
-        args: ["-m", "unittest", "-v"]
-    },
-    agents: {
-        planner: "planner",
-        implementer: "worker-cloud",
-        reviewer: "reviewer"
-    }
-});
+const [workflowName, jobFile] = process.argv.slice(2);
+
+if (workflowName === "development" && jobFile) {
+    const request = loadWorkflowRequest(jobFile);
+    await runDevelopmentWorkflow(request);
+} else {
+    console.error("Usage: npm start -- development <job-file>");
+    process.exitCode = 1;
+}
