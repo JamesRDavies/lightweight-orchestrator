@@ -180,6 +180,35 @@ export function loadWorkflowRequest(
         throw new Error("Invalid workflow agent selection.");
     }
 
+    if (parsed.limits !== undefined && !isRecord(parsed.limits)) {
+        throw new Error("Invalid limits for workflow request.");
+    }
+
+    const rawLimits = parsed.limits ?? {};
+    const limits = {
+        agentTimeoutMs: readIntegerOption(
+            rawLimits.agentTimeoutMs,
+            "limits.agentTimeoutMs",
+            300000,
+            1,
+            3600000
+        ),
+        validationTimeoutMs: readIntegerOption(
+            rawLimits.validationTimeoutMs,
+            "limits.validationTimeoutMs",
+            120000,
+            1,
+            3600000
+        ),
+        maxRepairAttempts: readIntegerOption(
+            rawLimits.maxRepairAttempts,
+            "limits.maxRepairAttempts",
+            3,
+            0,
+            10
+        )
+    };
+
     return {
         workingDirectory: parsed.workingDirectory,
         requirement: parsed.requirement,
@@ -191,6 +220,32 @@ export function loadWorkflowRequest(
             planner,
             implementer,
             reviewer
-        }
+        },
+        limits
     };
+}
+
+function readIntegerOption(
+    value: unknown,
+    name: string,
+    defaultValue: number,
+    min: number,
+    max: number
+): number {
+    if (value === undefined) {
+        return defaultValue;
+    }
+
+    if (
+        typeof value !== "number" ||
+        !Number.isInteger(value) ||
+        value < min ||
+        value > max
+    ) {
+        throw new Error(
+            `Invalid ${name}: expected an integer between ${min} and ${max}.`
+        );
+    }
+
+    return value;
 }

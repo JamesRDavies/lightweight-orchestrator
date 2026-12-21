@@ -25,7 +25,8 @@ export async function runDevelopmentWorkflow(
             workingDirectory,
             requirement,
             validationCommand,
-            agents
+            agents,
+            limits
         } = request;
 
         
@@ -38,7 +39,7 @@ export async function runDevelopmentWorkflow(
             agents.planner,
             workingDirectory,
             planningPrompt,
-            120000,
+            limits.agentTimeoutMs,
             createRunDirectory(workflowDirectory, "plan")
         );
 
@@ -57,7 +58,7 @@ export async function runDevelopmentWorkflow(
             agents.implementer,
             workingDirectory,
             implementationPrompt,
-            120000,
+            limits.agentTimeoutMs,
             createRunDirectory(workflowDirectory, "implementation")
         );
 
@@ -73,7 +74,7 @@ export async function runDevelopmentWorkflow(
             requirement
         });
 
-        const maxRepairAttempts = 3;
+        const maxRepairAttempts = limits.maxRepairAttempts;
 
         for (let attempt = 0; attempt <= maxRepairAttempts; attempt++) {
             console.log(`Review attempt ${attempt +1}`);
@@ -81,7 +82,8 @@ export async function runDevelopmentWorkflow(
             const validation = runCommand(
                 validationCommand.command,
                 validationCommand.args,
-                workingDirectory
+                workingDirectory,
+                limits.validationTimeoutMs
             );
 
             saveJson(
@@ -105,7 +107,7 @@ export async function runDevelopmentWorkflow(
                 agents.reviewer,
                 workingDirectory,
                 reviewPrompt,
-                120000,
+                limits.agentTimeoutMs,
                 createRunDirectory(workflowDirectory, `review-${attempt + 1}`)
             );
 
@@ -143,7 +145,7 @@ export async function runDevelopmentWorkflow(
                 agents.implementer,
                 workingDirectory,
                 repairPrompt,
-                120000,
+                limits.agentTimeoutMs,
                 createRunDirectory(workflowDirectory, `repair-${attempt + 1}`)
             );
 

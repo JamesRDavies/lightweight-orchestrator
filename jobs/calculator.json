@@ -9,5 +9,10 @@
         "planner": "planner",
         "implementer": "worker-cloud",
         "reviewer": "reviewer"
+    },
+    "limits": {
+        "agentTimeoutMs": 120000,
+        "validationTimeoutMs": 30000,
+        "maxRepairAttempts": 3
     }
 }

@@ -86,6 +86,7 @@ export interface DevelopmentWorkflowRequest {
         implementer: string;
         reviewer: string;
     };
+    limits: WorkflowLimits;
 }
 
 export interface WorkflowResult {
@@ -94,4 +95,10 @@ export interface WorkflowResult {
     reviewAttempts: number;
     repairAttempts: number;
     error?: string;
+}
+
+export interface WorkflowLimits {
+    agentTimeoutMs: number;
+    validationTimeoutMs: number;
+    maxRepairAttempts: number;
 }

@@ -4,7 +4,8 @@ import type { CommandResult } from "./types.ts";
 export function runCommand(
     command: string,
     args: string[],
-    workingDirectory: string
+    workingDirectory: string,
+    timeoutMs: number = 3000
 ): CommandResult {
 
     const startDurationMs = performance.now();
@@ -12,7 +13,7 @@ export function runCommand(
     const result = spawnSync(command, args, {
         cwd: workingDirectory,
         encoding: "utf-8",
-        timeout: 30000
+        timeout: timeoutMs
     });
 
     // Construct and return CommandResult here
