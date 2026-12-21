@@ -249,3 +249,38 @@ function readIntegerOption(
 
     return value;
 }
+
+export function validateWorkflowAgents(
+    request: DevelopmentWorkflowRequest,
+    config: OrchestratorConfig
+): void {
+
+    const requiredPermissions = {
+        planner: "read-only",
+        implementer: "workspace-write",
+        reviewer: "read-only"
+    } as const;
+
+    for (const role of [
+        "planner",
+        "implementer",
+        "reviewer"
+    ] as const) {
+
+        const agentName = request.agents[role];
+
+        if (!Object.hasOwn(config.agents, agentName)) {
+            throw new Error(
+                `Unknown ${role} agent: ${agentName}`
+            );
+        }
+
+        const agentConfig = config.agents[agentName];
+
+        if (agentConfig.sandboxMode !== requiredPermissions[role]) {
+            throw new Error(
+                `Agent ${agentName} must use ${requiredPermissions[role]} for the ${role} role.`
+            );
+        }
+    }
+}

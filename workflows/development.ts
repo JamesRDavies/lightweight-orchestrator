@@ -4,6 +4,8 @@ import { parseReviewOutcome } from "../review.ts";
 import { runCommand } from "../commands.ts";
 import { loadPrompt } from "../prompts.ts";
 import { createRunDirectory, saveJson } from "../logger.ts";
+import { loadConfig, validateWorkflowAgents } from "../config.ts";
+import { statSync } from 'node:fs'
 
 
 export async function runDevelopmentWorkflow(
@@ -21,6 +23,10 @@ export async function runDevelopmentWorkflow(
             startedAt: new Date().toISOString()
         });
 
+        const config = loadConfig("config.json");
+
+        validateWorkflowAgents(request, config);
+
         const {
             workingDirectory,
             requirement,
@@ -29,7 +35,13 @@ export async function runDevelopmentWorkflow(
             limits
         } = request;
 
-        
+        const directoryStats = statSync(workingDirectory, {
+            throwIfNoEntry: false
+        });
+
+        if (!directoryStats?.isDirectory()) {
+            throw new Error(`Invalid working directory: ${workingDirectory}`);
+        }
 
         const planningPrompt = loadPrompt("plan", {
             requirement
