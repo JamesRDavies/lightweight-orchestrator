@@ -18,6 +18,9 @@
                 "model_context_window": 32768,
                 "model_auto_compact_token_limit": 26000
             }
+        },
+        "antigravity": {
+            "adapter": "antigravity"
         }
     },
     "agents": {
@@ -40,6 +43,24 @@
         "planner": {
             "provider": "cloud",
             "model": "gpt-6-luna",
+            "reasoningEffort": "medium",
+            "sandboxMode": "read-only"
+        },
+        "antigravity-planner": {
+            "provider": "antigravity",
+            "model": "gemini-4-hydrogen-medium",
+            "reasoningEffort": "medium",
+            "sandboxMode": "read-only"
+        },
+        "antigravity-worker": {
+            "provider": "antigravity",
+            "model": "gemini-4-hydrogen-medium",
+            "reasoningEffort": "medium",
+            "sandboxMode": "workspace-write"
+        },
+        "antigravity-reviewer": {
+            "provider": "antigravity",
+            "model": "gemini-4-hydrogen-medium",
             "reasoningEffort": "medium",
             "sandboxMode": "read-only"
         }

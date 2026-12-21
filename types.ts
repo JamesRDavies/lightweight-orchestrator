@@ -20,10 +20,21 @@ export interface AgentProvider{
     run(request: AgentRequest): Promise<AgentResult>;
 }
 
-export interface ProviderConfig{
+export interface CodexProviderConfig{
     adapter: "codex";
     config?: CodexConfig;
 }
+
+export interface AntigravityConfig{
+    binaryPath?: string;
+}
+
+export interface AntigravityProviderConfig{
+    adapter: "antigravity";
+    config?: AntigravityConfig;
+}
+
+export type ProviderConfig = CodexProviderConfig | AntigravityProviderConfig;
 
 export interface CodexConfig{
     model_provider: string;

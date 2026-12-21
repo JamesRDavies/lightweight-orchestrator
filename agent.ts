@@ -1,8 +1,22 @@
 import { Codex } from "@openai/codex-sdk";
 import { createCodexProvider } from './providers/codex.ts'
+import { createAntigravityProvider } from './providers/antigravity.ts'
 import { loadConfig } from "./config.ts";
 import { createRunDirectory, createRunLogger, saveAgentResult, saveRunMetaData } from "./logger.ts";
-import type { AgentResult } from "./types.ts";
+import type { AgentProvider, AgentResult, ProviderConfig } from "./types.ts";
+
+function createProvider(providerConfig: ProviderConfig): AgentProvider {
+    switch (providerConfig.adapter) {
+        case "codex": {
+            const codex = new Codex({
+                config: { ...providerConfig.config }
+            });
+            return createCodexProvider(codex);
+        }
+        case "antigravity":
+            return createAntigravityProvider(providerConfig.config);
+    }
+}
 
 export async function runAgent(
     agentName: string,
@@ -20,12 +34,7 @@ export async function runAgent(
 
     const localProviderConfig = config.providers[agentConfig.provider];
 
-    const codex = new Codex({
-        config: { ...localProviderConfig.config }
-    });
-
-    
-    const provider = createCodexProvider(codex);
+    const provider = createProvider(localProviderConfig);
 
     const runDirectory = existingRunDirectory ?? createRunDirectory();
     const startedAt = new Date().toISOString();

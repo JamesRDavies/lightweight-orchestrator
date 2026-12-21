@@ -53,11 +53,11 @@ export function loadConfig(file: string): OrchestratorConfig {
             throw new Error(`Invalid provider: ${providerName}.`);
         }
 
-        if (provider.adapter !== "codex") {
+        if (provider.adapter !== "codex" && provider.adapter !== "antigravity") {
             throw new Error(`Invalid adapter for provider ${providerName}.`);
         }
 
-        if (provider.config !== undefined) {
+        if (provider.adapter === "codex" && provider.config !== undefined) {
             if (!isRecord(provider.config)) {
                 throw new Error(`Invalid config for provider ${providerName}.`);
             }
@@ -77,6 +77,21 @@ export function loadConfig(file: string): OrchestratorConfig {
 
             if (!isPositiveInteger(settings.model_auto_compact_token_limit)) {
                 throw new Error(`Invalid model_auto_compact_token_limit for ${providerName}.`);
+            }
+        }
+
+        if (provider.adapter === "antigravity" && provider.config !== undefined) {
+            if (!isRecord(provider.config)) {
+                throw new Error(`Invalid config for provider ${providerName}.`);
+            }
+
+            const settings = provider.config;
+
+            if (
+                settings.binaryPath !== undefined &&
+                (typeof settings.binaryPath !== "string" || !settings.binaryPath.trim())
+            ) {
+                throw new Error(`Invalid binaryPath for ${providerName}.`);
             }
         }
     }
