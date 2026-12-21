@@ -55,6 +55,7 @@ export async function runAgent(
             workingDirectory: workingDirectory,
             prompt: prompt,
             sandboxMode: agentConfig.sandboxMode,
+            reasoningEffort: agentConfig.reasoningEffort,
             log,
             signal: controller.signal
         });

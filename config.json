@@ -21,14 +21,9 @@
         }
     },
     "agents": {
-        "worker-mac": {
-            "provider": "local-mac",
-            "model": "TBC",
-            "sandboxMode": "workspace-write"
-        },
         "worker-pc": {
             "provider": "local-pc",
-            "model": "qwen3.5-9b-claude-4.6-highiq-instruct-heretic-uncensored",
+            "model": "model-identifier",
             "sandboxMode": "workspace-write"
         },
         "worker-cloud": {

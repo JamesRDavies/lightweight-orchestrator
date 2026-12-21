@@ -17,7 +17,8 @@ export function createCodexProvider(codex: Codex): AgentProvider{
                 model,
                 workingDirectory,
                 sandboxMode,
-                approvalPolicy: "never"
+                approvalPolicy: "never",
+                modelReasoningEffort: request.reasoningEffort
             });
 
             const { events } = await thread.runStreamed(

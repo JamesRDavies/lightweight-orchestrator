@@ -1,5 +1,5 @@
 import type { ReviewOutcome } from "./types.ts";
-
+    
 export function parseReviewOutcome(response: string): ReviewOutcome {
     const parsed = JSON.parse(response);
 
@@ -18,6 +18,23 @@ export function parseReviewOutcome(response: string): ReviewOutcome {
     if (!Array.isArray(parsed.suggestions)) {
         throw new Error("Invalid review suggestions.");
     }
+
+    if (!parsed.findings.every((finding: unknown) => typeof finding === "string")) {
+        throw new Error("Invalid review findings.");
+    }
+
+    if (!parsed.suggestions.every((suggestion: unknown) => typeof suggestion === "string")) {
+        throw new Error("Invalid review suggestions.");
+    }
+
+    if (parsed.verdict === "pass" && parsed.findings.length > 0) {
+        throw new Error("A passing review cannot have findings.");
+    }
+
+    if (parsed.verdict === "fail" && parsed.findings.length === 0) {
+        throw new Error("A failing review must have at least one finding.");
+    }
+    
 
     return parsed;
 }
